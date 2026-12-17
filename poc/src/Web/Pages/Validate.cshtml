@@ -1,0 +1,21 @@
+@page
+@{ ViewData["Title"] = "Validate a message"; }
+<form method="post">
+    <textarea name="xml" rows="14" aria-label="Signed message" spellcheck="false">@Xml</textarea>
+    <div class="row">
+        <label>Host of the sender, according to the stored PSB (EX-3) <input name="host" value="@Host" size="32" required></label>
+        <button>Validate</button>
+    </div>
+</form>
+<p class="note">A real receiver stops at the first failure and returns its code (EX-2). This page goes on, to show every result. SIG-E08 (attachments) is outside this proof of concept.</p>
+@if (Report != null) { <partial name="_Report" model="Report" /> }
+@functions {
+    string Xml = "", Host = Pki.Host(Pki.Vendors[0]);
+    Report? Report;
+
+    public void OnPost(string? xml, string host)
+    {
+        (Xml, Host) = ((xml ?? "").Replace("\r\n", "\n"), host.Trim());
+        Report = Poc.Receive(System.Text.Encoding.UTF8.GetBytes(Xml.Trim()), Host);
+    }
+}

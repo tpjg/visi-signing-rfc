@@ -1,0 +1,11 @@
+@model Report
+<p class="@(Model.Status is Status.Valid or Status.ValidAtTheTimeOfSigning && Model.FirstFailure == null ? "note" : "error")">
+    <strong>@(Model.FirstFailure == null ? "Accepted" : $"Rejected with {Model.FirstFailure.Code}")</strong>. Long-term result: <strong>@Model.Status.Text()</strong>. @Model.Explanation
+</p>
+<table>
+    <tr><th>Code</th><th>Check</th><th>Result</th><th>Explanation</th></tr>
+    @foreach (var check in Model.Checks)
+    {
+        <tr><td>@check.Code</td><td>@check.Title</td><td class="@(check.Passed ? "ok" : "bad")">@(check.Passed ? "✓ Passed" : "✗ Failed")</td><td>@check.Explanation</td></tr>
+    }
+</table>

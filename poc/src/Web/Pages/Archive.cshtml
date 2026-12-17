@@ -1,0 +1,45 @@
+@page
+@{ ViewData["Title"] = "Archive"; var messages = Poc.Archive; }
+<form method="post" class="row">
+    <span>Move the clock forward:</span>
+    @foreach (var (days, text) in new[] { (1, "1 day"), (8, "8 days"), (91, "3 months"), (365, "1 year"), (1826, "5 years") }) { <button asp-page-handler="Move" name="days" value="@days">@text</button> }
+    <button asp-page-handler="MoveToNext">To the next run</button>
+    <button asp-page-handler="StartOver" onclick="return confirm('Delete the archive and all certificates, and return to the real time?')">Start over</button>
+</form>
+<p class="note">Expiry takes years, so this clock is simulated. Meanwhile, all CAs publish their CRLs on schedule. Archive runs use the test timestamp service (TEST ONLY).
+    Real services do not follow this clock, so a message with a real timestamp becomes undetermined when it is moved far ahead.</p>
+@foreach (var line in Log) { <p class="note">@line</p> }
+@if (messages.Count == 0) { <p>The archive is empty. <a href="/">Sign a message</a> first.</p> }
+else
+{
+    <form method="post" class="row"><button asp-page-handler="RunDue">Run on all messages that are due (@messages.Count(Due))</button></form>
+    <div class="scroll"><table>
+        <tr><th>Message</th><th>Level</th><th>Archive timestamps</th><th>First to expire</th><th>Next run</th><th>Result now</th><th></th></tr>
+        @foreach (var (file, report, schedule) in messages)
+        {
+            <tr>
+                <td><a href="/message/@file">@file</a></td>
+                <td>@(report.Status == Status.Invalid ? "–" : report.Message!.Level)</td>
+                <td>@(report.Status == Status.Invalid ? "–" : report.Message!.Timestamps.Count(t => t.IsArchive))</td>
+                <td>@if (schedule != null) { @schedule.FirstToExpire <br> @schedule.Expires.ToString("yyyy-MM-dd") }</td>
+                <td>@if (schedule != null) { <text>From @schedule.RunFrom.ToString("yyyy-MM-dd")<br>before <strong>@schedule.RunBefore.ToString("yyyy-MM-dd")</strong></text> }</td>
+                <td class="wide"><strong class="@(schedule != null ? "ok" : "bad")">@report.Status.Text()</strong><br>@report.Explanation</td>
+                <td><form method="post"><button asp-page-handler="Run" name="file" value="@file">Archive run</button></form></td>
+            </tr>
+        }
+    </table></div>
+}
+@functions {
+    List<string> Log = [];
+    bool Due((string File, Report Report, Schedule? Schedule) m) => m.Schedule?.RunFrom <= Poc.Clock.Now;
+
+    public void OnPostMove(int days) => Poc.MoveForward(days);
+    public void OnPostMoveToNext() => 
+        Poc.MoveForward((int)((Poc.Archive.Select(m => m.Schedule?.RunFrom).Where(t => t > Poc.Clock.Now).Min() - Poc.Clock.Now)?.TotalDays ?? -1) + 1);
+    public void OnPostStartOver() => Poc.StartOver();
+    public async Task OnPostRunAsync(string file) => Log.Add(await Poc.Run(file));
+    public async Task OnPostRunDueAsync()
+    {
+        foreach (var message in Poc.Archive.Where(Due)) Log.Add(await Poc.Run(message.File));
+    }
+}

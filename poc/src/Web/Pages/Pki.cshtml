@@ -1,0 +1,49 @@
+@page
+@using Org.BouncyCastle.Asn1.X509
+@{ ViewData["Title"] = "Certificates and CRLs"; var now = Poc.Clock.Now; }
+<p class="error">The private keys of all servers and CAs are ordinary files in <code>poc/data/</code>. That is only acceptable in a proof of concept (PKI-2, PKI-3).</p>
+@if (Message != null) { <p class="note">@Message</p> }
+<h2>Certificates</h2>
+<div class="scroll"><table>
+    <tr><th>File</th><th>Subject</th><th>Valid from</th><th>Until</th><th>State</th></tr>
+    @foreach (var name in Poc.Pki.Names)
+    {
+        var cert = Poc.Pki.Certificate(name);
+        var revoked = cert.CrlUrl() is { } url ? Poc.Trust.FetchCrl(url)?.RevokedFrom(cert) : null;
+        <tr><td>@name</td><td>@cert.SubjectDN</td><td>@cert.NotBefore.ToString("yyyy-MM-dd")</td><td>@cert.NotAfter.ToString("yyyy-MM-dd")</td>
+            <td class="@(revoked == null && cert.IsValid(now) ? "ok" : "bad")">@(revoked != null ? $"Revoked from {revoked:yyyy-MM-dd HH:mm}" : cert.IsValid(now) ? "Valid" : cert.NotAfter < now ? "Expired" : "Not yet valid")</td></tr>
+    }
+</table></div>
+<h2>CRLs</h2>
+<form method="post"><table>
+    <tr><th>Address</th><th>Number</th><th>Issued</th><th>Next update</th><th>Revoked certificates</th><th></th></tr>
+    @foreach (var ca in Cas)
+    {
+        var crl = Poc.Trust.FetchCrl($"{Pki.Url}{ca}.crl")!;
+        <tr><td><a href="/trust/@(ca).crl">@(Pki.Url)@(ca).crl</a></td><td>@crl.Number()</td><td>@crl.ThisUpdate.ToString("yyyy-MM-dd HH:mm")</td><td>@crl.NextUpdate?.ToString("yyyy-MM-dd HH:mm")</td>
+            <td>@(crl.GetRevokedCertificates()?.Count ?? 0)</td><td><button asp-page-handler="Publish" name="ca" value="@ca">Publish a new CRL</button></td></tr>
+    }
+</table></form>
+<h2>Revoke a server certificate</h2>
+<form method="post" class="row">
+    <label>Server <select name="vendor">@foreach (var v in Pki.Vendors) { <option value="@v">@Pki.Host(v)</option> }</select></label>
+    <label>Reason <select name="reason"><option value="@CrlReason.KeyCompromise">Key compromise</option><option value="@CrlReason.CessationOfOperation">Cessation of operation</option><option value="@CrlReason.Superseded">Superseded</option></select></label>
+    <label>Invalid from (UTC), the earliest possible misuse <input type="datetime-local" step="1" name="invalidity" value="@now.ToString("yyyy-MM-ddTHH:mm:ss")" required></label>
+    <button asp-page-handler="Revoke">Revoke and publish the CRL</button>
+</form>
+@functions {
+    string? Message;
+    IEnumerable<string> Cas => Poc.Pki.Names.Where(n => Poc.Pki.Certificate(n).GetBasicConstraints() >= 0);
+
+    public void OnPostPublish(string ca)
+    {
+        if (Cas.Contains(ca)) Message = $"Published CRL number {Poc.Pki.PublishCrl(ca).Number()} of {ca}.";
+    }
+
+    public void OnPostRevoke(string vendor, int reason, DateTime invalidity)
+    {
+        if (!Pki.Vendors.Contains(vendor)) return;
+        Poc.Pki.PublishCrl($"{vendor}/issuing-1", Poc.Pki.Certificate($"{vendor}/server"), reason, DateTime.SpecifyKind(invalidity, DateTimeKind.Utc));
+        Message = $"Revoked {Pki.Host(vendor)} from {invalidity:u}. Tell the other vendors by phone: they notice a CRL only at the next fetch.";
+    }
+}

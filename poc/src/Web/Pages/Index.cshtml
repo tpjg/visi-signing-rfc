@@ -1,0 +1,54 @@
+@page
+@{ ViewData["Title"] = "Sign a message"; }
+<form method="post">
+    <textarea name="xml" rows="14" aria-label="XML message" spellcheck="false">@Xml</textarea>
+    <div class="row">
+        <label>Server <select name="vendor">@foreach (var v in Pki.Vendors) { <option value="@v" selected="@(v == Vendor)">@Pki.Host(v)</option> }</select></label>
+        <label>Level <select name="level">@foreach (var l in new[] { "B-LT", "B-T" }) { <option selected="@(l == Level)">@l</option> }</select></label>
+        <label>Timestamp service <select name="service">@foreach (var s in Poc.Services) { <option value="@s.Name" selected="@(s.Name == Service)">@s.Name@(s.TestOnly ? " – TEST ONLY" : " – qualified")</option> }</select></label>
+        <button>Sign</button>
+    </div>
+</form>
+<p class="note">The test service is run by the vendor itself, which TS-2 forbids. It exists to simulate time. The real services receive only a hash; use them sparingly.</p>
+@if (Error != null) { <p class="error">@Error</p> }
+@if (Report != null)
+{
+    <h2>Result</h2>
+    <textarea id="signed" rows="12" readonly aria-label="Signed message">@Signed</textarea>
+    <div class="row">
+        <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('signed').value).then(() => this.textContent = 'Copied')">Copy</button>
+        @if (Stored != null) { <a href="/message/@Stored" download>Download @Stored</a> <span>Stored in the <a href="/archive">archive</a>.</span> }
+    </div>
+    <partial name="_Report" model="Report" />
+}
+@functions {
+    string Xml = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <visiXML_MessageSchema xmlns="http://www.visi.example/schemas/harbour_bridge">
+          <RequestApproval id="m_7f3a">
+            <identification>HB-0042</identification>
+            <dateSend>2026-12-17T10:15:00Z</dateSend>
+            <subject>Goedkeuring wapening dek 3</subject>
+            <remark>Dekking ≥ 35 mm, graag akkoord vóór vrijdag.
+        Kosten: € 1.250 &amp; géén meerwerk.</remark>
+            <transaction><TransactionRef idref="t_19c2"/></transaction>
+          </RequestApproval>
+        </visiXML_MessageSchema>
+        """;
+    string Vendor = Pki.Vendors[0], Level = "B-LT";
+    string? Service, Error, Signed, Stored;
+    Report? Report;
+
+    public async Task OnPostAsync(string? xml, string vendor, string level, string service)
+    {
+        Xml = (xml ?? "").Replace("\r\n", "\n"); // a browser sends every line break in a form as CRLF
+        (Vendor, Level, Service) = (Pki.Vendors.Contains(vendor) ? vendor : Vendor, level, service);
+        try
+        {
+            (var message, Report, Stored) = await Poc.Sign(Xml, Vendor, Level, Service);
+            Signed = System.Text.Encoding.UTF8.GetString(message.Bytes);
+        }
+        catch (InputException e) { Error = e.Message; }
+        catch (TimestampsUnavailableException e) { Error = $"Waiting for a timestamp: not sent yet (TS-8). A real server queues the message and tries again (TS-7); here, press Sign again. {e.Message}"; }
+    }
+}

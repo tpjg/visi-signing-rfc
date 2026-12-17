@@ -1,0 +1,110 @@
+bcp14:
+  type: report
+  title: "BCP 14: Key words for use in RFCs to Indicate Requirement Levels (RFC 2119, RFC 8174)"
+  author: IETF
+  url: https://www.rfc-editor.org/info/bcp14
+
+rfc3161:
+  type: report
+  title: "RFC 3161: Internet X.509 Public Key Infrastructure Time-Stamp Protocol"
+  author: IETF
+  date: 2001
+  url: https://www.rfc-editor.org/rfc/rfc3161
+
+xades:
+  type: report
+  title: "EN 319 132-1 V1.3.1: XAdES digital signatures; Part 1: Building blocks and XAdES baseline signatures"
+  author: ETSI
+  date: 2024-07
+  url: https://www.etsi.org/deliver/etsi_en/319100_319199/31913201/01.03.01_60/en_31913201v010301p.pdf
+
+validation:
+  type: report
+  title: "EN 319 102-1 V1.4.1: Procedures for Creation and Validation of AdES Digital Signatures; Part 1: Creation and Validation"
+  author: ETSI
+  date: 2024-06
+  url: https://www.etsi.org/deliver/etsi_en/319100_319199/31910201/01.04.01_60/en_31910201v010401p.pdf
+
+ers:
+  type: report
+  title: "TS 119 132-3 V1.1.1: XAdES digital signatures; Part 3: Incorporation of Evidence Record Syntax (ERS) mechanisms in XAdES"
+  author: ETSI
+  date: 2021-01
+  url: https://www.etsi.org/deliver/etsi_ts/119100_119199/11913203/01.01.01_60/ts_11913203v010101p.pdf
+
+eidas:
+  type: legislation
+  title: "Regulation (EU) No 910/2014 on electronic identification and trust services (eIDAS)"
+  date: 2014
+  url: https://eur-lex.europa.eu/eli/reg/2014/910/oj
+
+i96:
+  type: web
+  title: "Issue 96: EU-standaard XAdES gebruiken om alle VISI berichten mee te signen"
+  author: nl-digigo/visi
+  url: https://github.com/nl-digigo/visi/issues/96
+
+min23:
+  type: web
+  title: "Verslag over de 1.7-XAdES beslissingen genomen in de VISI Expertcommissie van 29 november 2023"
+  author: VISI Expertcommissie
+  date: 2023-11-29
+  url: https://github.com/nl-digigo/visi/files/13531158/Verslag.Xades.bespreking.inhoudelijk.expertcommissie.29.11.23.pdf
+
+i161:
+  type: web
+  title: "Issue 161: Timestamp nog toevoegen aan VISI 1.7 en verder"
+  author: nl-digigo/visi
+  date: 2026-01-09
+  url: https://github.com/nl-digigo/visi/issues/161
+
+i163:
+  type: web
+  title: "Issue 163: Verder specificeren wat te doen bij onbeschikbare timestamp server"
+  author: nl-digigo/visi
+  url: https://github.com/nl-digigo/visi/issues/163
+
+dcpps:
+  type: report
+  title: "DigiCert Europe Time-Stamp Policy and Practice Statement, version 3.1"
+  author: DigiCert Europe
+  date: 2026-10-14
+  url: https://www.digicert.com/content/dam/digicert/pdfs/legal/digicert-europe-tspp-3-01.pdf
+
+sectigo:
+  type: report
+  title: "eIDAS TSA Disclosure Statement, version 1.0.6"
+  author: Sectigo
+  url: https://www.sectigo.com/uploads/legal/eIDAS/Sectigo-eIDAS-TSA-Disclosure-Statement-1.0.6.pdf
+
+izenpe:
+  type: report
+  title: "Política de Sellado de Tiempo (TSA), version 1.6"
+  author: Izenpe
+  date: 2023-11
+  url: https://www.izenpe.eus/contenidos/informacion/dptsa/es_def/adjuntos/DOC_P_PC_TSA_v1.6.pdf
+
+accv:
+  type: web
+  title: "Sellado de tiempo"
+  author: ACCV
+  url: https://www.accv.es/servicios/sellado-de-tiempo/
+
+bosa:
+  type: report
+  title: "Algemene gebruiksvoorwaarden Time Stamping Service (TSA)"
+  author: FOD Beleid en Ondersteuning (BOSA), DG Digitale Transformatie
+  date: 2019-08-30
+  url: https://repository.eid.belgium.be/downloads/timestamp/nl/timestamping.pdf
+
+dss:
+  type: web
+  title: "Digital Signature Service (DSS)"
+  author: European Commission
+  url: https://github.com/esig/dss
+
+lotl:
+  type: web
+  title: "EU List of Trusted Lists"
+  author: European Commission
+  url: https://ec.europa.eu/tools/lotl/eu-lotl.xml

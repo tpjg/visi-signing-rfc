@@ -1,0 +1,12 @@
+# Typst output
+*.pdf
+
+# .NET and Maven output
+bin/
+obj/
+target/
+
+# Generated keys, certificates and messages of the proof of concept
+poc/data/
+
+.DS_Store
